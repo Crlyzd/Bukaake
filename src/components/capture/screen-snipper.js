@@ -228,7 +228,7 @@ export class ScreenSnipper {
     } else if (this.currentMode === 'ocr' && this.currentRect) {
       this.confirmOcr();
     } else if (this.currentMode === 'region' && this.currentRect) {
-      this.actionDock.positionNearRect(this.currentRect); this.actionDock.show();
+      this.actionDock.show(); this.actionDock.positionNearRect(this.currentRect);
     }
   }
 

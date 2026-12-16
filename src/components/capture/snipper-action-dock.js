@@ -77,18 +77,50 @@ export class SnipperActionDock {
     this.btnOcr?.classList.toggle('hidden', isRec);
   }
 
+  getModeDockRect() {
+    const rect = this.container.querySelector('.snipper-mode-dock')?.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return null;
+    return rect;
+  }
+
+  rectsOverlap(a, b, pad = 8) {
+    return a.left < b.right + pad && a.right > b.left - pad && a.top < b.bottom + pad && a.bottom > b.top - pad;
+  }
+
   positionNearRect(rect) {
     if (!rect) return;
-    const dockH = 44, dockW = this.el.offsetWidth || 180, halfW = dockW / 2;
-    const spaceBelow = window.innerHeight - (rect.cssY + rect.cssHeight);
-    const top = spaceBelow > dockH + 12 ? (rect.cssY + rect.cssHeight + 8) : Math.max(12, rect.cssY - dockH - 8);
-    const centerX = rect.cssX + (rect.cssWidth / 2);
-    const left = Math.min(Math.max(halfW + 12, centerX), window.innerWidth - halfW - 12);
+    const dockW = this.el.offsetWidth || 260;
+    const dockH = this.el.offsetHeight || 44;
+    const halfW = dockW / 2;
+    const left = Math.min(Math.max(halfW + 12, rect.cssX + rect.cssWidth / 2), window.innerWidth - halfW - 12);
+    const modeRect = this.getModeDockRect();
+
+    const candidates = [
+      rect.cssY + rect.cssHeight + 8,
+      rect.cssY - dockH - 8,
+    ];
+    if (rect.cssHeight >= dockH + 24) {
+      candidates.push(rect.cssY + rect.cssHeight - dockH - 12);
+    }
+
+    let top = candidates.find((cand) => {
+      if (cand < 12 || cand + dockH > window.innerHeight - 12) return false;
+      if (!modeRect) return true;
+      return !this.rectsOverlap({ left: left - halfW, top: cand, right: left + halfW, bottom: cand + dockH }, modeRect, 8);
+    });
+
+    if (top === undefined) {
+      const baseTop = modeRect ? Math.round(modeRect.bottom + 10) : 76;
+      top = Math.min(Math.max(12, baseTop), window.innerHeight - dockH - 12);
+    }
+
     Object.assign(this.el.style, { left: `${left}px`, top: `${top}px` });
   }
 
   positionFullscreen() {
-    Object.assign(this.el.style, { left: '50%', top: '76px' });
+    const modeRect = this.getModeDockRect();
+    const top = modeRect ? Math.round(modeRect.bottom + 10) : 76;
+    Object.assign(this.el.style, { left: '50%', top: `${top}px` });
   }
 
   show() {
