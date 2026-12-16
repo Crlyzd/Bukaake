@@ -49,6 +49,7 @@
         "label": "snipper",
         "title": "Bukaake Snipper",
         "url": "snipper.html",
+        "resizable": false,
         "fullscreen": false,
         "transparent": true,
         "decorations": false,
